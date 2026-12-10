@@ -3,7 +3,7 @@
 // wp-content/novamira-sandbox/beactive-data/ and are written there by novamira/write-file.
 // Edit $ONLY to limit a run to some documents, or set it to null for everything.
 
-$ONLY = array('home', 'header', 'footer');
+$ONLY = null;
 $DRY = false;
 
 $report = array('only' => $ONLY, 'dry' => $DRY, 'errors' => array(), 'documents' => array(), 'menu' => null, 'conditions' => null, 'kit' => null);

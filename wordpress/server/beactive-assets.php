@@ -38,6 +38,37 @@ add_filter( 'body_class', function ( $classes ) use ( $beactive_is_new_design ) 
 	return $classes;
 } );
 
+// The new design pages are English; WordPress itself is installed in Indonesian.
+add_filter( 'language_attributes', function ( $output ) use ( $beactive_is_new_design ) {
+	if ( $beactive_is_new_design() ) { return 'lang="en"'; }
+	return $output;
+} );
+
+// Elementor's frontend UI strings (lightbox, carousel announcements) and the theme's skip link are
+// translated to Indonesian site-wide; the new design pages are English, so their source text wins.
+$beactive_english_ui = array(
+	'Share on Facebook', 'Share on X', 'Pin it', 'Download', 'Download image', 'Fullscreen', 'Zoom',
+	'Share', 'Play Video', 'Previous', 'Next', 'Close', 'Previous slide', 'Next slide',
+	'This is the first slide', 'This is the last slide', 'Go to slide',
+);
+add_filter( 'gettext_elementor', function ( $translation, $text ) use ( $beactive_is_new_design, $beactive_english_ui ) {
+	if ( $beactive_is_new_design() && in_array( $text, $beactive_english_ui, true ) ) { return $text; }
+	return $translation;
+}, 10, 2 );
+add_filter( 'gettext_hello-elementor', function ( $translation, $text ) use ( $beactive_is_new_design ) {
+	if ( $beactive_is_new_design() && 'Skip to content' === $text ) { return $text; }
+	return $translation;
+}, 10, 2 );
+
+// The Elementor header/footer template prints no <main>, so the skip link target (#content) and the
+// main landmark are supplied around the printed content on the new design pages only.
+add_action( 'elementor/page_templates/header-footer/before_content', function () use ( $beactive_is_new_design ) {
+	if ( $beactive_is_new_design() ) { echo '<main id="content">'; }
+} );
+add_action( 'elementor/page_templates/header-footer/after_content', function () use ( $beactive_is_new_design ) {
+	if ( $beactive_is_new_design() ) { echo '</main>'; }
+} );
+
 add_action( 'wp_enqueue_scripts', function () use ( $beactive_is_new_design ) {
 	if ( $beactive_is_new_design() ) { return; }
 	foreach ( array( 'hello-elementor', 'hello-elementor-theme-style', 'hello-elementor-header-footer' ) as $handle ) {

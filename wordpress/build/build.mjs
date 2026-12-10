@@ -64,8 +64,10 @@ const col = (key, children, o = {}) => box(key, { flex_direction: 'column', flex
 // ---------- design tokens (also saved as Elementor global colors / typography) ----------
 const KIT = {
   custom_colors: [
-    { _id: 'ba_red', title: 'BA Red', color: '#E8262C' },
-    { _id: 'ba_red_dark', title: 'BA Red Hover', color: '#C41D23' },
+    // #D51E24 instead of the preview's #E8262C: white-on-red and red-on-light both clear WCAG AA (5.2 / 4.76 / 4.55).
+    { _id: 'ba_red', title: 'BA Red', color: '#D51E24' },
+    // Dark red doubles as the motto label/quote color on the pastel gradient, so it must clear AA there too (4.76 at 13px).
+    { _id: 'ba_red_dark', title: 'BA Red Hover', color: '#A8141A' },
     { _id: 'ba_red_light', title: 'BA Red Light', color: '#FF6B70' },
     { _id: 'ba_red_soft', title: 'BA Red Tint', color: '#FDECEC' },
     { _id: 'ba_ink', title: 'BA Ink', color: '#0E1B21' },
@@ -171,7 +173,8 @@ function icon(key, name, o = {}) {
 }
 
 function pill(key, label, colorId) {
-  return heading(key, label, { tag: 'h6', color: colorId, size: 12, weight: 700, ls: 0.06, upper: true, bg: colorId === 'ba_pink' ? 'ba_pink_soft' : 'ba_red_soft', radius: 999, padding: dim(5, 12), _element_width: 'initial', _flex_align_self: 'flex-start' });
+  // Non-heading tag: a badge label must not sit in the document outline (R-39: no heading-level jumps).
+  return heading(key, label, { tag: 'div', color: colorId, size: 12, weight: 700, ls: 0.06, upper: true, bg: colorId === 'ba_pink' ? 'ba_pink_soft' : 'ba_red_soft', radius: 999, padding: dim(5, 12), _element_width: 'initial', _flex_align_self: 'flex-start' });
 }
 
 // ---------- layout ----------
@@ -221,7 +224,8 @@ function grid(key, children, o = {}) {
 }
 
 function sectionHead(key, kick, title, lead) {
-  const out = [heading(key + '-kick', kick, { tag: 'h6', color: 'ba_red', size: 13, weight: 800, lh: 1.2, ls: 0.16, upper: true })];
+  // Kicker is a label, not a heading: div keeps the outline at h1 > h2 > h3 (R-39).
+  const out = [heading(key + '-kick', kick, { tag: 'div', color: 'ba_red', size: 13, weight: 800, lh: 1.2, ls: 0.16, upper: true })];
   out.push(heading(key + '-title', title, { size: 42, sizeT: 36, sizeM: 30, weight: 800, lh: 1.12, ls: -0.02 }));
   if (lead) out.push(text(key + '-lead', `<p>${lead}</p>`, { size: 18, lh: 1.55, ps: 0, width: 700 }));
   return col(key + '-head', out, { gap: 14 });
@@ -229,7 +233,7 @@ function sectionHead(key, kick, title, lead) {
 
 function pageHero(key, crumb, title, lead) {
   return section(key, [
-    heading(key + '-crumb', crumb, { tag: 'h6', color: 'ba_muted_dark', size: 14, weight: 600 }),
+    heading(key + '-crumb', crumb, { tag: 'div', color: 'ba_muted_dark', size: 14, weight: 600 }),
     heading(key + '-title', title, { tag: 'h1', color: 'ba_white', size: 52, sizeT: 44, sizeM: 38, weight: 800, lh: 1.12, ls: -0.02 }),
     text(key + '-lead', `<p>${lead}</p>`, { color: 'ba_muted_dark', size: 18, lh: 1.6, ps: 0 }),
   ], { bg: 'ba_ink', pad: dim(88, 32), padT: dim(72, 32), padM: dim(64, 20), gap: 14 });
@@ -256,8 +260,8 @@ function ctaSection(key, url) {
 
 function mottoSection(key) {
   return section(key, [
-    heading(key + '-kick', 'Our Motto', { tag: 'h6', color: 'ba_red', size: 13, weight: 800, lh: 1.2, ls: 0.16, upper: true, align: 'center' }),
-    heading(key + '-quote', 'Self confident, Practical, highly ambitious and creative.', { color: 'ba_red', size: 46, sizeT: 38, sizeM: 30, weight: 800, lh: 1.15, ls: -0.02, italic: true, align: 'center', width: 840 }),
+    heading(key + '-kick', 'Our Motto', { tag: 'div', color: 'ba_red_dark', size: 13, weight: 800, lh: 1.2, ls: 0.16, upper: true, align: 'center' }),
+    heading(key + '-quote', 'Self confident, Practical, highly ambitious and creative.', { color: 'ba_red_dark', size: 46, sizeT: 38, sizeM: 30, weight: 800, lh: 1.15, ls: -0.02, italic: true, align: 'center', width: 840 }),
     text(key + '-note', '<p>We are aspiration, the dominance to be successful, positive attitude, an optimistic world view, strong will power and an enterprising ability.</p>', { color: 'ba_ink', weight: 700, size: 16, lh: 1.6, ps: 0, align: 'center', width: 660 }),
   ], { gradient: ['ba_pastel_yellow', 'ba_pastel_pink'], angle: 110, pad: dim(104, 32), padT: dim(80, 32), padM: dim(64, 20), gap: 22, align: 'center' });
 }
@@ -408,8 +412,9 @@ const docs = [];
   const foot = { content_width: 'full', html_tag: 'footer', padding: dim(0), flex_gap: gap(0), background_background: 'classic' };
   setColor(foot, 'background_color', 'ba_ink');
   const bottom = { flex_direction: 'row', flex_justify_content: 'space-between', flex_align_items: 'center', flex_gap: gap(16), flex_direction_mobile: 'column', flex_align_items_mobile: 'flex-start', border_border: 'solid', border_width: dim('1', '0', '0', '0'), border_color: 'rgba(255,255,255,0.12)', padding: dim('28', '0', '0', '0') };
-  const footTitle = (key, t) => heading(key, t, { tag: 'h5', color: 'ba_white', size: 16, weight: 800 });
-  const footList = (key, items) => iconList(key, items, { gap: 10, size: 15, lh: 1.6, color: 'ba_muted_dark', hover: 'ba_white' });
+  const footTitle = (key, t) => heading(key, t, { tag: 'h3', color: 'ba_white', size: 16, weight: 800 });
+  // The theme's reset styles every bare <a> (#c36); footer list links need their own color on the ink background.
+  const footList = (key, items) => iconList(key, items, { gap: 10, size: 15, lh: 1.6, color: 'ba_muted_dark', hover: 'ba_white', custom_css: 'selector a{color:var(--e-global-color-ba_muted_dark)}selector a:hover,selector a:focus{color:var(--e-global-color-ba_white)}' });
   docs.push({
     key: 'footer', file: 'doc-footer.json',
     post: { post_type: 'elementor_library', post_status: 'publish', post_title: 'BeActive Footer (EN)', post_name: 'beactive-footer-en', template_type: 'footer' },
@@ -455,9 +460,9 @@ docs.push(PAGE('home', 'Home', 'home', [
     background_overlay_background: 'gradient', background_overlay_color: 'rgba(14,27,33,0.94)', background_overlay_color_b: 'rgba(14,27,33,0.30)', background_overlay_gradient_angle: num('deg', 90),
   }, [
     box('hero-in', { content_width: 'boxed', boxed_width: px(1160), padding: dim(120, 32), padding_mobile: dim(96, 20, 72), flex_direction: 'column', flex_align_items: 'stretch', flex_gap: gap(18) }, [
-      heading('hero-pill', 'Event Management &amp; Activation', { tag: 'h6', color: 'ba_white', size: 13, weight: 700, ls: 0.08, upper: true, bg: 'rgba(14,27,33,0.55)', border: 'rgba(255,255,255,0.16)', radius: 999, padding: dim(8, 16), _element_width: 'initial', _flex_align_self: 'flex-start' }),
+      heading('hero-pill', 'Event Management &amp; Activation', { tag: 'div', color: 'ba_white', size: 13, weight: 700, ls: 0.08, upper: true, bg: 'rgba(14,27,33,0.55)', border: 'rgba(255,255,255,0.16)', radius: 999, padding: dim(8, 16), _element_width: 'initial', _flex_align_self: 'flex-start' }),
       heading('hero-h1a', 'You are', { tag: 'h1', color: 'ba_white', size: 64, sizeT: 52, sizeM: 40, weight: 800, lh: 1.1, ls: -0.02 }),
-      heading('hero-h1b', 'our priority.', { tag: 'h1', color: 'ba_red_light', size: 64, sizeT: 52, sizeM: 40, weight: 800, lh: 1.1, ls: -0.02 }),
+      heading('hero-h1b', 'our priority.', { tag: 'div', color: 'ba_red_light', size: 64, sizeT: 52, sizeM: 40, weight: 800, lh: 1.1, ls: -0.02 }),
       text('hero-lead', '<p>Be Active is an Indonesian event management company that believes no project can be successfully delivered without putting the client first, from national conventions to community gatherings.</p>', { color: 'ba_muted_dark', size: 19, lh: 1.6, ps: 0, width: 520 }),
       row('hero-btns', [button('hero-b1', 'Discuss Your Event', P('contact'), 'red'), button('hero-b2', 'See Our Work', P('portfolio'), 'ghost')], { wrap: true, gap: 14, settings: { padding: dim('14', '0', '0', '0') } }),
     ]),
@@ -501,7 +506,7 @@ function teamCard(key, m) {
 }
 
 const orgBox = (key, role, name) => card(key, [
-  heading(key + '-r', role, { tag: 'h4', size: 16, weight: 800, lh: 1.3, align: 'center' }),
+  heading(key + '-r', role, { tag: 'h3', size: 16, weight: 800, lh: 1.3, align: 'center' }),
   heading(key + '-n', name, { tag: 'div', color: 'ba_muted', size: 13, weight: 600, lh: 1.5, align: 'center' }),
 ], { pad: dim(16, 24), radius: 16, bg: 'ba_paper', gap: 4 });
 const vLine = (key) => box(key, { _flex_size: 'custom', width: px(2), min_height: px(28), padding: dim(0), background_background: 'classic', border_radius: dim(2), _flex_align_self: 'center' }, []);
@@ -511,7 +516,7 @@ docs.push(PAGE('about', 'About Us', 'about-us', [
   pageHero('ab-hero', 'Home › About Us', 'About Us', 'Yes, you are our priority. Get to know the principles and the people behind Be Active.'),
   section('ab-intro', [
     col('ab-intro-txt', [
-      heading('ab-intro-k', 'Who We Are', { tag: 'h6', color: 'ba_red', size: 13, weight: 800, ls: 0.16, upper: true }),
+      heading('ab-intro-k', 'Who We Are', { tag: 'div', color: 'ba_red', size: 13, weight: 800, ls: 0.16, upper: true }),
       heading('ab-intro-h', 'PT Baswara Aktif Indo Komunika', { size: 38, sizeM: 30, weight: 800, lh: 1.15, ls: -0.02 }),
       text('ab-intro-p1', '<p>Known as “Be Active”, we are one of thousands of event management companies in Indonesia, and one that always believes a project cannot be successfully delivered without prioritizing our client.</p>', { size: 17, lh: 1.65, ps: 0 }),
       text('ab-intro-p2', '<p>Event Management &amp; Activation, based in Jakarta.</p>', { size: 17, lh: 1.65, ps: 0 }),
@@ -617,7 +622,8 @@ docs.push(PAGE('portfolio', 'Portfolio', 'portfolio', [
 
 // Contact
 function contactCard(key, iconName, title, bodyHtml) {
-  const ib = { selected_icon: fa(iconName), view: 'stacked', shape: 'square', title_text: title, title_size: 'h3', description_text: '', position: 'inline-start', content_vertical_alignment: 'middle', text_align: 'start', icon_space: px(18), icon_size: px(24), icon_padding: px(15), border_radius: dim(16), ...ty({ weight: 800, size: 18, lh: 1.3 }, 'title_typography') };
+  // Title sits right after the page h1 in the outline, so the card title is an h2 (R-39: no skipped levels).
+  const ib = { selected_icon: fa(iconName), view: 'stacked', shape: 'square', title_text: title, title_size: 'h2', description_text: '', position: 'inline-start', content_vertical_alignment: 'middle', text_align: 'start', icon_space: px(18), icon_size: px(24), icon_padding: px(15), border_radius: dim(16), ...ty({ weight: 800, size: 18, lh: 1.3 }, 'title_typography') };
   setColor(ib, 'primary_color', 'ba_red'); ib.secondary_color = '#141414'; setColor(ib, 'title_color', 'ba_ink');
   return card(key, [
     widget(key + '-ib', 'icon-box', ib),
@@ -662,13 +668,13 @@ function contactCard(key, iconName, title, bodyHtml) {
         ], { wrap: true, gap: 14, settings: { padding: dim('8', '0', '0', '0') } }),
         box('ct-map', map, [
           icon('ct-map-i', 'map-marker-alt', { size: 34, color: 'ba_red_light' }),
-          heading('ct-map-h', 'Lebak Bulus, South Jakarta', { tag: 'h3', color: 'ba_white', size: 17, weight: 800, lh: 1.3 }),
+          heading('ct-map-h', 'Lebak Bulus, South Jakarta', { tag: 'h2', color: 'ba_white', size: 17, weight: 800, lh: 1.3 }),
           text('ct-map-p', '<p>Jl Tamansari I No. 36 RT 003/03, Lebak Bulus, Jakarta 12440</p>', { color: 'ba_muted_dark', size: 14, lh: 1.6, ps: 0 }),
           button('ct-map-btn', 'Open in Google Maps', 'https://www.google.com/maps/search/?api=1&query=Jl.+Tamansari+I+No.+36,+Lebak+Bulus,+Jakarta+Selatan', 'red', { external: true, nofollow: true, size: 'sm', _element_width: 'initial' }),
         ]),
       ], { gap: 16, settings: { _flex_size: 'grow' } }),
       box('ct-form', formBox, [
-        heading('ct-form-h', 'Send a message', { tag: 'h3', color: 'ba_white', size: 28, weight: 800, lh: 1.2 }),
+        heading('ct-form-h', 'Send a message', { tag: 'h2', color: 'ba_white', size: 28, weight: 800, lh: 1.2 }),
         text('ct-form-note', '<p>Tell us about your event and we will get back to you with a proposal.</p>', { color: 'ba_muted_dark', size: 15, lh: 1.6, ps: 0 }),
         widget('ct-form-w', 'form', form),
       ]),
